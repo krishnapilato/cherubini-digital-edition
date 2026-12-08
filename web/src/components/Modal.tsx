@@ -50,6 +50,34 @@ export function Modal({ className, hidden, title, subtitle, actions, onOpened, o
     });
   });
 
+  // A click on the backdrop targets the <dialog> itself, outside its box. Both press and
+  // release must happen there, so a drag that starts inside (e.g. selecting text) does not
+  // close it. Esc is the keyboard way to do the same.
+  useEffect(() => {
+    if (!dialog) return;
+    const isOutside = (event: MouseEvent) => {
+      if (event.target !== dialog) return false;
+      const box = dialog.getBoundingClientRect();
+      return (
+        event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom
+      );
+    };
+    let pressedOutside = false;
+    const onPointerDown = (event: PointerEvent) => {
+      pressedOutside = isOutside(event);
+    };
+    const onClick = (event: MouseEvent) => {
+      if (pressedOutside && isOutside(event)) close();
+      pressedOutside = false;
+    };
+    dialog.addEventListener("pointerdown", onPointerDown);
+    dialog.addEventListener("click", onClick);
+    return () => {
+      dialog.removeEventListener("pointerdown", onPointerDown);
+      dialog.removeEventListener("click", onClick);
+    };
+  }, [dialog, close]);
+
   return (
     <dialog
       ref={setDialog}
