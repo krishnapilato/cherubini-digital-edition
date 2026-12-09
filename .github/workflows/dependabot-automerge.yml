@@ -1,14 +1,25 @@
 name: Dependabot auto-merge
 
-# Minor and patch Dependabot updates squash-merge themselves once required checks pass.
-# Major updates stay open for review.
+# Minor and patch Dependabot updates are squash-merged after the pull request's
+# other checks have succeeded. GitHub auto-merge is not used, so repository
+# settings and required status checks stay as they are. Major updates stay open
+# for review.
 on:
   pull_request:
     types: [opened, synchronize, reopened]
 
 permissions:
+  actions: read
+  checks: read
   contents: write
   pull-requests: write
+  statuses: read
+
+# A newer push should be judged on its own checks. Cancel the run that was
+# waiting on the previous head so it cannot merge in the meantime.
+concurrency:
+  group: dependabot-automerge-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
 
 jobs:
   dependabot:
@@ -21,9 +32,146 @@ jobs:
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Auto-merge minor and patch updates
+      - name: Squash-merge minor and patch updates after other checks pass
         if: steps.metadata.outputs.update-type == 'version-update:semver-patch' || steps.metadata.outputs.update-type == 'version-update:semver-minor'
-        run: gh pr merge --auto --squash "$PR_URL"
+        # The script stops at 60 minutes and reports why. This limit only catches a hang.
+        timeout-minutes: 65
         env:
           PR_URL: ${{ github.event.pull_request.html_url }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          THIS_WORKFLOW: ${{ github.workflow }}
+          THIS_RUN_ID: ${{ github.run_id }}
+        run: |
+          set -euo pipefail
+
+          interval=15
+          deadline=$((SECONDS + 3600))
+          errors=0
+          last_signature=""
+
+          echo "Waiting up to 60 minutes for checks other than '${THIS_WORKFLOW}' on ${PR_URL}."
+
+          # status is waiting, ready, failed, or error. detail and signature describe
+          # the checks that are not part of this workflow and not this run.
+          read_checks() {
+            local raw parsed pending_n bad_n passed_n
+
+            status=""
+            detail=""
+            signature=""
+
+            if ! raw=$(timeout 30 gh pr checks "$PR_URL" --json name,state,bucket,workflow,event,link 2>&1); then
+              if grep -Eqi "no checks reported|no commit found" <<<"$raw"; then
+                status=waiting
+                detail="No checks reported yet."
+                return 0
+              fi
+              status=error
+              detail="$raw"
+              return 0
+            fi
+
+            if ! parsed=$(jq -c --arg workflow "$THIS_WORKFLOW" --arg run_id "$THIS_RUN_ID" '
+              def describe:
+                (if (.workflow // "") != "" then (.workflow + " / ") else "" end)
+                + .name + " (" + (.state // "") + ")"
+                + (if (.link // "") != "" then " " + .link else "" end);
+              [
+                .[]
+                | select(
+                    ((.workflow // "") != $workflow)
+                    and (((.link // "") | contains("/actions/runs/" + $run_id + "/")) | not)
+                  )
+              ] as $others
+              | {
+                  pending: [ $others[] | select(.bucket == "pending") | describe ],
+                  bad: [ $others[] | select(.bucket == "fail" or .bucket == "cancel") | describe ],
+                  passed: [ $others[] | select(.bucket == "pass") | describe ],
+                  skipping: [ $others[] | select(.bucket == "skipping") | describe ],
+                  signature: (
+                    [ $others[] | {workflow: (.workflow // ""), name, event: (.event // ""), state: (.state // "")} ]
+                    | sort_by(.workflow, .name, .event, .state)
+                    | tostring
+                  )
+                }
+            ' <<<"$raw"); then
+              status=error
+              detail="Could not parse check results."
+              return 0
+            fi
+
+            pending_n=$(jq '.pending | length' <<<"$parsed")
+            bad_n=$(jq '.bad | length' <<<"$parsed")
+            passed_n=$(jq '.passed | length' <<<"$parsed")
+            signature=$(jq -r '.signature' <<<"$parsed")
+
+            if (( bad_n > 0 )); then
+              status=failed
+              detail=$(jq -r '.bad[]' <<<"$parsed")
+            elif (( pending_n > 0 )); then
+              status=waiting
+              detail=$(jq -r '.pending[]' <<<"$parsed")
+            elif (( passed_n == 0 )); then
+              status=waiting
+              detail=$(jq -r 'if (.skipping | length) == 0 then "No other checks have been reported yet." else .skipping[] end' <<<"$parsed")
+            else
+              status=ready
+              detail=$(jq -r '.passed[]' <<<"$parsed")
+            fi
+          }
+
+          while (( SECONDS < deadline )); do
+            read_checks
+
+            if [[ "$status" == error ]]; then
+              errors=$((errors + 1))
+              echo "Could not read checks (${errors}/5): ${detail}" >&2
+              if (( errors >= 5 )); then
+                echo "Stopping. ${PR_URL} was left open." >&2
+                exit 1
+              fi
+              sleep "$interval"
+              continue
+            fi
+            errors=0
+
+            if [[ "$status" == failed ]]; then
+              echo "Not squash-merging ${PR_URL}: a check failed or was cancelled." >&2
+              echo "The pull request was left open." >&2
+              echo "$detail" >&2
+              exit 1
+            fi
+
+            if [[ "$status" != ready ]]; then
+              last_signature=""
+              echo "Still waiting (${SECONDS}s elapsed):"
+              echo "$detail"
+              sleep "$interval"
+              continue
+            fi
+
+            # Require the same successful set on two looks, so a check that
+            # registers a few seconds late is not missed.
+            if [[ "$signature" != "$last_signature" ]]; then
+              last_signature=$signature
+              echo "Other checks succeeded; confirming none are still starting."
+              sleep "$interval"
+              continue
+            fi
+
+            echo "Other checks succeeded:"
+            echo "$detail"
+            echo "Squash-merging ${PR_URL}"
+            if ! gh pr merge --squash "$PR_URL"; then
+              echo "Squash-merge failed. ${PR_URL} was left open." >&2
+              exit 1
+            fi
+            exit 0
+          done
+
+          echo "Timed out after 60 minutes waiting for the other checks on ${PR_URL} to succeed." >&2
+          echo "The pull request was left open." >&2
+          if [[ -n "${detail:-}" ]]; then
+            echo "$detail" >&2
+          fi
+          exit 1
