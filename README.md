@@ -76,12 +76,12 @@ They stay with you. There are no accounts, no statistics and no server receiving
 
 Every change goes through the same gate before anyone sees it. Both editions must give the same answers to [the same searches](tests/search-cases.json), automated tests use the real interface as a person would, and the Windows package is opened once before it is published. If anything fails, nothing goes out.
 
-[Lighthouse](https://developer.chrome.com/docs/lighthouse) scores of the published site, measured in October 2026:
+[Lighthouse](https://developer.chrome.com/docs/lighthouse) scores of the published site, version 1.0.4, the median of three runs in December 2026:
 
 | | Performance | Accessibility | Best practices | SEO |
 |---|:-:|:-:|:-:|:-:|
 | Desktop | 100 | 100 | 100 | 100 |
-| Mobile | 95 | 100 | 100 | 100 |
+| Mobile | 97 | 100 | 100 | 100 |
 
 One known limit: animations stay on even when the system asks to reduce them ([why](docs/decisions/0009-animations-always-on.md)).
 
