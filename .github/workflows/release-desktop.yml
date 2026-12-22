@@ -51,12 +51,14 @@ jobs:
       - name: Jar
         run: ./mvnw -B -q package
 
+      # jvm.lib only serves to link C programs against the JVM.
       - name: Java runtime
         run: >
           jlink
           --add-modules java.base,java.desktop,java.logging,java.prefs,java.scripting,java.xml,jdk.unsupported,jdk.localedata
           --include-locales=it,en
           --strip-debug --no-header-files --no-man-pages --compress=zip-9
+          --exclude-files=**/jvm.lib
           --output target/runtime
 
       - name: Portable app
@@ -135,4 +137,4 @@ jobs:
             ${{ env.CHECKSUM }}
             ```
 
-            <sub>Di Stefano Pilato e [Khova Krishna Pilato](https://www.linkedin.com/in/khovakrishnapilato/)</sub>
+            <sub>Di [Khova Krishna Pilato](https://www.linkedin.com/in/khovakrishnapilato/)</sub>

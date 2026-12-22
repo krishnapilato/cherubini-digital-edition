@@ -2,18 +2,17 @@
 
 **Status:** Accepted
 
-## Context
+## The question
 
-[Decision 0005](0005-data-and-storage.md) kept the whole web state in `sessionStorage`, recent searches included, so they vanished with the tab. The desktop keeps them in the system preferences, so the two editions behaved differently, and recent searches are meant to be found again at the next visit.
+Recent searches exist to be found again, but on the web they vanished with the tab ([0005](0005-data-and-storage.md)), while the desktop kept them. Which behaviour is right?
 
-## Decision
+## The choice
 
-- Keep recent searches in `localStorage`, in their own store (`cherubini.recent`), as the desktop does.
-- Leave the rest of the browsing state (search, letter, open entry, entries to print) in `sessionStorage`.
-- «Ricomincia da capo» on the error page clears the recent searches too, so a damaged saved value can't keep breaking the page.
+- The web remembers them too, in the browser.
+- The rest, such as the open entry or the entries to print, is still forgotten when the tab closes.
+- «Ricomincia da capo», on the error page, clears them as well, so a damaged value can't keep breaking the page.
 
-## Consequences
+## What it means
 
-- Both editions remember the same six searches across visits.
-- On a shared computer the next person sees the recent searches; each one can be removed with its X. They still never leave the browser.
-- Node has no `localStorage` without a backing file, so the unit tests give it an in-memory one.
+- Both editions remember the last six searches between visits.
+- On a shared computer the next person sees them; each one can be removed with its X. They still never leave the browser.

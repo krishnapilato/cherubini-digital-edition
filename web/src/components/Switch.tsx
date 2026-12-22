@@ -11,7 +11,7 @@ export function Switch({ checked, onChange, label }: Props) {
       role="switch"
       aria-checked={checked}
       className={checked ? "switch on" : "switch"}
-      title="Trova anche le parole che contengono quelle scritte (ferro → ferroso)"
+      title="Trova anche le parole che contengono quelle scritte (acqua → acquajo)"
       onClick={() => onChange(!checked)}
     >
       <span className="track" aria-hidden="true">

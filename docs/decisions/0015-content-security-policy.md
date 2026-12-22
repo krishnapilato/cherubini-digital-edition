@@ -2,19 +2,19 @@
 
 **Status:** Accepted
 
-## Context
+## The question
 
-The site has no server, accounts or user content, and the code never inserts HTML, so the current risk is low. A Content Security Policy is a second line of defence: if a vulnerability ever got in, for example through a compromised dependency, the browser would refuse injected scripts and sending data elsewhere. GitHub Pages can't send HTTP headers.
+The site has no accounts and no content written by users, so there is little to attack. But what if a component we depend on were compromised one day?
 
-## Decision
+## The choice
 
-- Add the policy as a `<meta>` tag to the built site and to the published copy of the guide: everything from the site itself, and no plugins, `<base>` changes or form submissions.
-- Allow the one inline script, the vocabulary preload, by its SHA-256 hash, computed during the build.
-- Leave the policy out of the development server, which injects inline scripts of its own, and out of the guide's source, because the desktop opens it from `file://`, where `'self'` is unreliable.
-- Add `<meta name="referrer" content="no-referrer">`, so links to other sites don't reveal the page they come from.
+- Tell the browser to accept only what comes from the site itself: no outside scripts, no data sent elsewhere. The policy is written into the published pages, because GitHub Pages can't send it as a header.
+- Approve the one inline script by its fingerprint, calculated at every build.
+- Leave the policy out of the development server and of the desktop's copy of the guide, where it would get in the way.
+- Don't tell other sites which page a visitor comes from.
 
-## Consequences
+## What it means
 
-- A blocked resource is a console error, so the Playwright tests fail if a change breaks the policy.
-- A `<meta>` policy can't use `frame-ancestors`, so other sites can still embed the page.
-- A new external resource or inline script needs the policy updated first.
+- If a change breaks the policy, the interface tests fail.
+- Other sites can still embed the page: this kind of policy can't prevent it.
+- Anything new from outside has to be allowed first.

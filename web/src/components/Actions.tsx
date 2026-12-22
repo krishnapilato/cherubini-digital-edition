@@ -19,7 +19,7 @@ export function Actions({ printCount, onPrint, onHelp }: Props) {
         <Printer size={17} aria-hidden="true" />
         <span className="label">Stampa</span>
         {printCount > 0 && (
-          <span className="badge" aria-hidden="true">
+          <span key={printCount} className="badge" aria-hidden="true">
             {printCount}
           </span>
         )}

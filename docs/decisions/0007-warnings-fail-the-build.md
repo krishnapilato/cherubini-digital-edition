@@ -2,17 +2,19 @@
 
 **Status:** Accepted; extended by [0020](0020-same-tools-and-every-check-everywhere.md)
 
-## Context
+## The question
 
-Unused code and warnings tend to pile up unless something stops them. The checks should run during normal work, not only in a separate review.
+Small untidiness piles up until nobody sees it any more. How does the code stay clean without relying on good intentions?
 
-## Decision
+## The choice
 
-- **Desktop:** `javac -Xlint:all -Werror`, and PMD on both main and test sources once the tests are compiled (`process-test-classes`), with the curated rules in `desktop/pmd-ruleset.xml`.
-- **Web:** TypeScript in strict mode, and ESLint with the SonarJS and jsx-a11y rules and `--max-warnings 0`. Prettier checks the formatting, with lines up to 120 characters.
+A warning is an error, in both editions and in their tests.
 
-## Consequences
+- **Desktop:** the compiler with every warning on, and PMD with the chosen rules in `desktop/pmd-ruleset.xml`.
+- **Web:** TypeScript in strict mode, ESLint with the SonarJS and accessibility rules, and Prettier for the formatting.
 
-- Code with a warning doesn't build, on a PC or in CI.
-- Some valid choices are ruled out: PMD rejects `volatile`, so the code uses `AtomicBoolean`.
-- Every tool update can bring new reports to resolve.
+## What it means
+
+- Code with a warning doesn't build, on the computer or in CI.
+- Some valid ways of writing are ruled out too: PMD refuses `volatile`, so the code uses `AtomicBoolean`.
+- Updating a tool can bring new remarks to settle.

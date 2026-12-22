@@ -16,12 +16,14 @@ public final class PrintSelection {
     private final ListView<Lemma> list;
     private final Label subtitle;
     private final Button printNowButton;
+    private final List<Label> badges;
 
     public PrintSelection(List<Lemma> lemmas, ListView<Lemma> list, Label subtitle, Button printNowButton, Button clearButton, List<Label> badges) {
         this.lemmas = lemmas;
         this.list = list;
         this.subtitle = subtitle;
         this.printNowButton = printNowButton;
+        this.badges = badges;
         var count = Bindings.size(list.getItems());
         printNowButton.disableProperty().bind(count.isEqualTo(0));
         clearButton.disableProperty().bind(count.isEqualTo(0));
@@ -31,7 +33,7 @@ public final class PrintSelection {
             badge.managedProperty().bind(badge.visibleProperty());
         });
         list.setCellFactory(_ -> new PrintCell());
-        list.setPlaceholder(Ui.wrapped("Nessuna voce scelta ancora.\nProva a selezionarne qualcuna!"));
+        list.setPlaceholder(Ui.wrapped("Nessuna voce scelta ancora.\nSpunta «Da stampare» su quelle che ti servono."));
         refresh();
     }
 
@@ -66,6 +68,7 @@ public final class PrintSelection {
 
     private void changed() {
         refresh();
+        badges.forEach(Motion::shrinkIntoPlace);
         changeHandler.run();
     }
 
@@ -93,11 +96,11 @@ public final class PrintSelection {
             var remove = new Button(null, new FontIcon("fth-x"));
             remove.getStyleClass().addAll("flat", "button-icon");
             remove.setTooltip(new Tooltip("Togli dalla stampa"));
-            remove.setOnAction(_ -> {
-                if (chosen.remove(lemma.id())) changed();
-            });
             var row = new HBox(10, texts, remove);
             row.setAlignment(Pos.CENTER_LEFT);
+            remove.setOnAction(_ -> Motion.slideAway(row, () -> {
+                if (chosen.remove(lemma.id())) changed();
+            }));
             setGraphic(row);
         }
     }

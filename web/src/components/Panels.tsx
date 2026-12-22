@@ -1,8 +1,25 @@
+import gsap from "gsap";
 import { Printer, X } from "lucide-react";
+import { EXIT } from "../motion";
 import { quantity, type Lemma } from "../vocabulary";
 import { Modal } from "./Modal";
 
 const HIDDEN = { x: 48, opacity: 0 };
+
+// Without "overwrite" a double click would toggle the entry twice and put it back.
+function slideAway(item: HTMLElement | null, onGone: () => void) {
+  gsap.to(item, {
+    x: 32,
+    opacity: 0,
+    height: 0,
+    paddingBlock: 0,
+    marginBottom: -6,
+    overflow: "hidden",
+    overwrite: true,
+    ...EXIT,
+    onComplete: onGone,
+  });
+}
 
 interface PrintProps {
   readonly chosen: readonly Lemma[];
@@ -38,7 +55,7 @@ export function PrintPanel({
             <p className="empty">
               Nessuna voce scelta ancora.
               <br />
-              Prova a selezionarne qualcuna!
+              Spunta «Da stampare» su quelle che ti servono.
             </p>
           ) : (
             <ul className="print-list">
@@ -53,7 +70,7 @@ export function PrintPanel({
                     className="icon-button"
                     aria-label={`Togli ${lemma.lemma} dalla stampa`}
                     title="Togli dalla stampa"
-                    onClick={() => onRemove(lemma.id)}
+                    onClick={(event) => slideAway(event.currentTarget.closest("li"), () => onRemove(lemma.id))}
                   >
                     <X size={16} aria-hidden="true" />
                   </button>

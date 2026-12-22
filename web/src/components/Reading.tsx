@@ -1,8 +1,6 @@
-import { useGSAP } from "@gsap/react";
-import gsap from "gsap";
 import { ArrowLeft, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, SkipBack, SkipForward } from "lucide-react";
 import { useRef } from "react";
-import { ENTER } from "../motion";
+import { useEntryMotion } from "../hooks/useEntryMotion";
 import type { Range } from "../search";
 import { formatNumber, type Lemma } from "../vocabulary";
 import { Highlight } from "./Highlight";
@@ -37,27 +35,18 @@ function describeOccurrence(count: number, occurrence: number): string {
 }
 
 export function Reading(props: Props) {
-  const scope = useRef<HTMLElement>(null);
   const { lemma, index, total, searching, definitionRanges, occurrence } = props;
 
   const swipeStart = useRef<Point | null>(null);
-
-  useGSAP(
-    () => {
-      const current = scope.current?.querySelector(".hit.current");
-      if (!current) return;
-      current.scrollIntoView({ block: "nearest" });
-      gsap.from(current, { scale: 1.06, ...ENTER });
-    },
-    { scope, dependencies: [occurrence, lemma?.id], revertOnUpdate: true },
-  );
+  const body = useRef<HTMLDivElement>(null);
+  useEntryMotion(body, { id: lemma?.id, index, occurrence });
 
   const occurrenceLabel = describeOccurrence(definitionRanges.length, occurrence);
 
   // Without results there is nothing to move through, print or highlight.
   if (!lemma) {
     return (
-      <article className="card reading-card" ref={scope} aria-label="Voce">
+      <article className="card reading-card" aria-label="Voce">
         <div className="reading-body">
           <p className="empty">Nessuna voce da mostrare.</p>
         </div>
@@ -76,7 +65,7 @@ export function Reading(props: Props) {
   };
 
   return (
-    <article className="card reading-card" ref={scope} aria-label="Voce">
+    <article className="card reading-card" aria-label="Voce">
       <div className="reading-toolbar">
         <button type="button" className="icon-button back" aria-label="Torna all'elenco" onClick={props.onBack}>
           <ArrowLeft size={18} aria-hidden="true" />
@@ -165,6 +154,7 @@ export function Reading(props: Props) {
       </div>
       <div
         className="reading-body"
+        ref={body}
         onTouchStart={(event) => {
           swipeStart.current = event.touches.length === 1 ? (event.touches[0] ?? null) : null;
         }}

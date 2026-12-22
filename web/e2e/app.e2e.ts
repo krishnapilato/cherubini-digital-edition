@@ -94,6 +94,24 @@ test("browses a letter", async ({ page }) => {
   await expect(reading(page).getByRole("heading", { name: "Jùre(De)" })).toBeVisible();
 });
 
+test("the wheel moves the list smoothly, and another letter starts again from its top", async ({ page }) => {
+  await page.getByRole("button", { name: "A: 131 lemmi" }).click();
+  await expect(page.getByRole("button", { name: /^Abàcch/ })).toBeVisible();
+  const position = () => page.evaluate<number>("document.querySelector('.rows').scrollTop");
+  await page.locator(".rows").hover();
+  await page.mouse.wheel(0, 1200);
+  await expect.poll(position).toBeGreaterThan(0);
+  // Lenis is still catching up with the wheel.
+  expect(await position()).toBeLessThan(1200);
+  await expect.poll(position).toBeGreaterThan(1190);
+  await page.mouse.wheel(0, 1200);
+  await page.getByRole("button", { name: /^B: / }).click();
+  await expect(page.getByRole("heading", { name: "B", exact: true })).toBeVisible();
+  // If the inertia went on, the list would come to rest further down.
+  await expect(page.locator(".rows.lenis-smooth")).toHaveCount(0);
+  expect(await position()).toBe(0);
+});
+
 test("the arrows move between entries from anywhere on the page", async ({ page }) => {
   await page.getByRole("button", { name: "A: 131 lemmi" }).click();
   await expect(reading(page).getByRole("heading", { name: "Abàcch" })).toBeVisible();

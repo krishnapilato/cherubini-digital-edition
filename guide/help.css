@@ -43,6 +43,11 @@ html {
     scroll-padding-top: 24px;
 }
 
+/* Lenis moves the page itself: the browser's own smoothing would slow every step of it. */
+html.lenis {
+    scroll-behavior: auto;
+}
+
 body {
     margin: 0;
     overflow-x: hidden;
@@ -127,49 +132,6 @@ a {
     place-items: center;
     padding: 72px var(--gutter);
     overflow: hidden;
-    background: radial-gradient(60% 50% at 20% 20%, rgba(15, 123, 15, 0.1), transparent 70%),
-    radial-gradient(50% 45% at 85% 75%, rgba(196, 43, 28, 0.07), transparent 70%),
-    var(--ground);
-}
-
-.hero-letters {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-}
-
-.giant {
-    position: absolute;
-    font-weight: 600;
-    line-height: 1;
-    color: rgba(15, 123, 15, 0.07);
-    user-select: none;
-}
-
-.g1 {
-    top: 6%;
-    left: 4%;
-    font-size: clamp(160px, 30vw, 420px);
-}
-
-.g2 {
-    top: 48%;
-    left: 70%;
-    font-size: clamp(140px, 24vw, 340px);
-    color: rgba(196, 43, 28, 0.06);
-}
-
-.g3 {
-    top: 60%;
-    left: 8%;
-    font-size: clamp(120px, 20vw, 280px);
-}
-
-.g4 {
-    top: -4%;
-    left: 62%;
-    font-size: clamp(110px, 18vw, 250px);
-    color: rgba(23, 25, 26, 0.04);
 }
 
 .floaters {
@@ -241,8 +203,8 @@ a {
 }
 
 .f-key {
-    bottom: 22%;
-    left: 16%;
+    bottom: 12%;
+    left: 22%;
     padding: 12px;
 }
 
@@ -282,7 +244,7 @@ a {
     border-radius: 50%;
     background: #fff;
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
-    transition: transform 0.35s cubic-bezier(0.3, 1.5, 0.6, 1);
+    transition: transform 0.35s ease-in-out;
 }
 
 .mini-switch.on,
@@ -309,15 +271,12 @@ a {
     width: clamp(56px, 8vw, 80px);
     height: auto;
     margin-bottom: 18px;
-    filter: drop-shadow(0 10px 24px rgba(15, 123, 15, 0.25));
 }
 
 .eyebrow,
 .step {
-    font-size: 13px;
+    font-size: 15px;
     font-weight: 600;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
     color: var(--accent);
 }
 
@@ -329,6 +288,10 @@ a {
     letter-spacing: -0.02em;
 }
 
+.pair {
+    white-space: nowrap;
+}
+
 .subtitle {
     margin-top: 10px;
     font-size: clamp(16px, 1.6vw, 20px);
@@ -337,6 +300,7 @@ a {
 
 .lead {
     max-width: 34em;
+    text-wrap: balance;
     margin-top: 22px;
     color: var(--ink-soft);
 }
@@ -360,16 +324,6 @@ a {
     transform: translateY(-2px);
 }
 
-.cue svg {
-    animation: nudge 1.8s ease-in-out infinite;
-}
-
-@keyframes nudge {
-    50% {
-        transform: translateY(4px);
-    }
-}
-
 main {
     position: relative;
 }
@@ -386,20 +340,6 @@ main {
     padding: clamp(64px, 12vh, 120px) var(--gutter);
 }
 
-.numeral {
-    position: absolute;
-    top: 8%;
-    right: var(--gutter);
-    z-index: 0;
-    font-size: clamp(120px, 22vw, 300px);
-    font-weight: 600;
-    line-height: 1;
-    letter-spacing: -0.04em;
-    color: rgba(15, 123, 15, 0.06);
-    pointer-events: none;
-    user-select: none;
-}
-
 .text,
 .demo {
     position: relative;
@@ -410,8 +350,7 @@ main {
     max-width: 34em;
 }
 
-.text h2,
-.key-card h2 {
+.text h2 {
     margin: 6px 0 16px;
     font-size: clamp(28px, 4vw, 46px);
     font-weight: 600;
@@ -621,7 +560,7 @@ main {
     border-radius: 9px;
     background: var(--surface);
     box-shadow: 0 1px 3px rgba(16, 30, 16, 0.15);
-    transition: transform 0.45s cubic-bezier(0.5, 1.4, 0.5, 1);
+    transition: transform 0.45s ease-in-out;
 }
 
 .on .indicator {
@@ -713,13 +652,12 @@ main {
 .occ-text mark {
     display: inline-block;
     line-height: 1.4;
-    transition: background-color 0.25s, color 0.25s, transform 0.3s;
+    transition: background-color 0.25s, color 0.25s;
 }
 
 .occ-text mark.current {
     background: var(--found-strong);
     color: #fff;
-    transform: scale(1.08);
 }
 
 .press {
@@ -846,6 +784,13 @@ main {
     color: var(--ink-soft);
 }
 
+.chip .chip-x {
+    width: 13px;
+    height: 13px;
+    margin-right: -4px;
+    color: var(--ink-faint);
+}
+
 .chip:first-child {
     border-color: var(--accent);
     color: var(--accent-dark);
@@ -889,7 +834,7 @@ main {
     border: solid #fff;
     border-width: 0 2px 2px 0;
     transform: rotate(45deg) scale(0);
-    transition: transform 0.25s cubic-bezier(0.5, 1.8, 0.5, 1);
+    transition: transform 0.25s ease-in-out;
 }
 
 .print-rows li.checked {
@@ -928,18 +873,15 @@ main {
 }
 
 .keys {
-    padding: clamp(64px, 12vh, 120px) 0;
+    max-width: 1160px;
+    margin: 0 auto;
+    padding: clamp(64px, 12vh, 120px) var(--gutter);
 }
 
-.keys-viewport {
-    overflow: hidden;
-}
-
-.keys-track {
+.keys-grid {
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 14px;
-    padding: 0 var(--gutter);
+    gap: 16px;
+    margin-top: 32px;
 }
 
 .key-card {
@@ -952,18 +894,6 @@ main {
     border-radius: 20px;
     background: var(--surface);
     box-shadow: var(--shadow);
-}
-
-.key-card.intro {
-    justify-content: center;
-    border-color: transparent;
-    background: transparent;
-    box-shadow: none;
-    padding: 0 0 10px;
-}
-
-.key-card.intro p:last-child {
-    color: var(--ink-soft);
 }
 
 .keycaps {
@@ -1012,25 +942,8 @@ main {
         order: 2;
     }
 
-    .chapter:nth-of-type(even) .numeral {
-        right: auto;
-        left: var(--gutter);
-    }
-
-    .keys-track {
-        display: flex;
-        gap: 20px;
-        width: max-content;
-    }
-
-    .key-card {
-        width: clamp(300px, 30vw, 400px);
-        min-height: 300px;
-    }
-
-    .key-card.intro {
-        width: clamp(280px, 26vw, 360px);
-        padding: 0 20px 0 0;
+    .keys-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 }
 
@@ -1077,8 +990,6 @@ main {
 @media print {
     .progress,
     .floaters,
-    .hero-letters,
-    .numeral,
     .demo,
     .cue {
         display: none !important;

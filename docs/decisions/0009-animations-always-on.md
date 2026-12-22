@@ -1,16 +1,16 @@
 # 0009. Animations always on
 
-**Status:** Accepted
+**Status:** Accepted; extended by [0021](0021-one-motion-language.md)
 
-## Context
+## The question
 
-With Windows "animation effects" turned off, the guide looked static, and the animations are part of how it explains the app.
+With "animation effects" turned off in Windows, the guide looked motionless, yet its animations are part of the explanation. Should the app follow that setting?
 
-## Decision
+## The choice
 
-Keep animations always active. Don't gate them on `prefers-reduced-motion`.
+No. Animations always play, whatever `prefers-reduced-motion` says.
 
-## Consequences
+## What it means
 
-- The guide and the interface look the same on every system.
-- People who turn animations off in their system settings for comfort still see them. This is a known accessibility trade-off.
+- The guide and the interface are the same for everyone.
+- People who turn animations off for comfort still see them. This is a known accessibility trade-off.

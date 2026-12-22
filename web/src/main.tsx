@@ -8,8 +8,10 @@ import { createRoot } from "react-dom/client";
 import App from "./App.tsx";
 import { ErrorBoundary } from "./components/ErrorBoundary.tsx";
 import "./index.css";
+import { startSmoothScroll } from "./scroll.ts";
 
 gsap.registerPlugin(useGSAP);
+startSmoothScroll();
 
 // The context menu is disabled everywhere, on purpose (see also user-select in index.css).
 document.addEventListener("contextmenu", (event) => event.preventDefault());

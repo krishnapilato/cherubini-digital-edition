@@ -33,7 +33,6 @@ Those licenses apply to those components only:
   - OpenJFX (JavaFX)                    GPL-2.0 with Classpath Exception
   - AtlantaFX                           MIT
   - Ikonli                              Apache-2.0
-  - RichTextFX, Flowless                BSD-2-Clause
   - Jackson (jackson-core)              Apache-2.0
 
   Web edition
@@ -45,6 +44,7 @@ Those licenses apply to those components only:
                                         https://gsap.com/standard-license
 
   Both editions
+  - Lenis                               MIT
   - IBM Plex Sans font                  SIL Open Font License 1.1
                                         (the full text ships with the fonts as OFL.txt)
 

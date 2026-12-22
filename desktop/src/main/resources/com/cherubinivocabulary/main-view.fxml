@@ -155,7 +155,7 @@
                                 <GridPane fx:id="letterGrid" hgap="6" vgap="6" accessibleText="Sfoglia per lettera"/>
                             </ScrollPane>
 
-                            <VBox styleClass="card" minWidth="300" prefWidth="330" maxWidth="340">
+                            <VBox fx:id="listCard" styleClass="card" minWidth="300" prefWidth="330" maxWidth="340">
                                 <HBox fx:id="atlanteHeader" styleClass="list-header" alignment="BASELINE_LEFT">
                                     <Label fx:id="listTitle" styleClass="list-title"/>
                                     <Region HBox.hgrow="ALWAYS"/>
@@ -174,7 +174,7 @@
                                 <ListView fx:id="lemmaList" styleClass="lemma-list" VBox.vgrow="ALWAYS"/>
                             </VBox>
 
-                            <VBox styleClass="card" HBox.hgrow="ALWAYS" prefWidth="0" minWidth="360">
+                            <VBox fx:id="readingCard" styleClass="card" HBox.hgrow="ALWAYS" prefWidth="0" minWidth="360">
                                 <HBox fx:id="readingToolbar" styleClass="reading-toolbar" alignment="CENTER_LEFT"
                                       spacing="2">
                                     <Button fx:id="firstButton" styleClass="flat, button-icon" onAction="#showFirst">
@@ -240,10 +240,11 @@
                                         </Button>
                                     </HBox>
                                 </HBox>
-                                <VBox styleClass="reading" spacing="6" VBox.vgrow="ALWAYS">
+                                <VBox fx:id="entryPage" styleClass="reading" spacing="6" VBox.vgrow="ALWAYS">
                                     <Label fx:id="lemmaNumber" styleClass="secondary, small"/>
                                     <TextFlow fx:id="lemmaTitle" styleClass="lemma-title"/>
-                                    <StackPane fx:id="definitionHolder" VBox.vgrow="ALWAYS"/>
+                                    <ScrollPane fx:id="definitionPane" styleClass="definition-pane" fitToWidth="true"
+                                                hbarPolicy="NEVER" focusTraversable="false" VBox.vgrow="ALWAYS"/>
                                 </VBox>
                                 <HBox fx:id="readingFooter" styleClass="reading-footer" alignment="CENTER_LEFT"
                                       spacing="12">
@@ -261,7 +262,7 @@
 
         <HBox styleClass="footer" spacing="12" alignment="BASELINE_LEFT">
             <HBox spacing="4" alignment="BASELINE_LEFT" HBox.hgrow="ALWAYS" maxWidth="Infinity">
-                <Label text="Di Stefano Pilato e"/>
+                <Label text="Di"/>
                 <Hyperlink text="Khova Krishna Pilato" onAction="#openAuthorProfile">
                     <tooltip>
                         <Tooltip text="Profilo LinkedIn"/>

@@ -14,6 +14,7 @@ import javafx.scene.control.Button;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextInputControl;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.control.skin.VirtualFlow;
@@ -22,7 +23,6 @@ import javafx.scene.input.MouseButton;
 import javafx.scene.layout.Pane;
 import javafx.scene.robot.Robot;
 import javafx.stage.Stage;
-import org.fxmisc.richtext.StyleClassedTextArea;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -184,20 +184,17 @@ class InterfaceTest {
     }
 
     @Test
-    void theEntryTextCannotBeSelectedWithTheMouse() {
-        search(FERRO);
-        var entry = onFx(() -> (StyleClassedTextArea) stage.getScene().lookup(".definition"));
-        click(entry);
-        run(() -> {
-            var bounds = entry.localToScreen(entry.getBoundsInLocal());
-            robot.mouseMove(bounds.getMinX() + 10, bounds.getMinY() + 12);
-            robot.mousePress(MouseButton.PRIMARY);
-            robot.mouseMove(bounds.getMaxX() - 10, bounds.getMinY() + 40);
-            robot.mouseRelease(MouseButton.PRIMARY);
-            robot.mouseClick(MouseButton.PRIMARY);
-            robot.mouseClick(MouseButton.PRIMARY);
-        });
-        assertEquals("", onFx(entry::getSelectedText));
+    void theLastOccurrenceOfALongEntryIsBroughtIntoView() {
+        run(() -> stage.setHeight(420));
+        search("di");
+        run(() -> lemmaList().getSelectionModel().select(lemmaList().getItems().stream()
+                .max(Comparator.comparingInt(lemma -> lemma.definition().length()))
+                .orElseThrow()));
+        run(() -> node("previousOccurrenceButton", Button.class).fire());
+        var pane = node("definitionPane", ScrollPane.class);
+        var mark = onFx(() -> pane.lookup(".hit-current"));
+        waitUntil("the occurrence is in view", () -> pane.getVvalue() > 0
+                && pane.localToScene(pane.getLayoutBounds()).contains(mark.localToScene(mark.getLayoutBounds())));
     }
 
     @Test
@@ -233,9 +230,22 @@ class InterfaceTest {
                 .filter(child -> child instanceof Button button && "Stampa".equals(button.getText()))
                 .findFirst()
                 .orElseThrow()));
-        waitUntil("the print panel is open", () -> node("modal", ModalPane.class).isDisplay());
+        waitUntil("the print panel is open", this::printPanelIsOpen);
         click(onFx(() -> node("printPanel").lookup(".button-icon")));
-        waitUntil("the print panel is closed", () -> !node("modal", ModalPane.class).isDisplay());
+        waitUntil("the print panel is closed", () -> !printPanelIsOpen());
+    }
+
+    @Test
+    void escapeClosesThePrintPanelAndKeepsTheSearch() {
+        search(FERRO);
+        click(onFx(() -> node("workspace").lookupAll(".button").stream()
+                .filter(child -> child instanceof Button button && "Stampa".equals(button.getText()))
+                .findFirst()
+                .orElseThrow()));
+        waitUntil("the print panel is open", this::printPanelIsOpen);
+        press(KeyCode.ESCAPE);
+        waitUntil("the print panel is closed", () -> !printPanelIsOpen());
+        assertEquals(FERRO, onFx(() -> node(BAR_SEARCH, TextInputControl.class).getText()));
     }
 
     @Test
@@ -428,6 +438,10 @@ class InterfaceTest {
     @SuppressWarnings("unchecked")
     private ListView<Lemma> lemmaList() {
         return (ListView<Lemma>) node("lemmaList", ListView.class);
+    }
+
+    private boolean printPanelIsOpen() {
+        return node("modal", ModalPane.class).isDisplay();
     }
 
     private Node node(String id) {

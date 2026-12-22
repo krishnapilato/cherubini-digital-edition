@@ -2,17 +2,16 @@
 
 **Status:** Accepted
 
-## Context
+## The question
 
-The desktop edition used to turn `data/cherubini.json` into a SQLite database during the build. At every startup it copied that database to a temporary file, loaded the SQLite native library, read all the rows with a single query and deleted the copy. The search already ran in memory, so SQLite was only a file format: it brought a native library, the native-access flags, a build step and a temporary file, and gave nothing in return.
+The desktop turned the vocabulary into a SQLite database, copied it to a temporary file at every start, read it all and deleted it. The search already worked in memory. What was the database for?
 
-## Decision
+## The choice
 
-- Bundle `data/cherubini.json` in the jar as it is, and read it at startup with the Jackson streaming parser (`jackson-core`).
-- Use the streaming parser rather than data binding: the file is a flat array of flat objects, and reading it token by token loads far fewer classes at startup. `jackson-databind` stays a test dependency, for the shared search cases.
+Nothing, so it's gone. The app carries `data/cherubini.json` as it is and reads it at startup, one entry after another, with a small streaming parser (`jackson-core`).
 
-## Consequences
+## What it means
 
-- No native code for the data, no temporary file and no build step to generate it. The jlink runtime no longer needs `java.sql`.
-- Startup is a little faster (about 0.15 s less, measured headless with `--smoke-test`). The entries take about 2.8 MB in memory, as before.
-- The desktop and web editions read the same file the same way.
+- No temporary file, no native library and no extra build step.
+- The app starts a little sooner, about 0.15 s, with the same memory as before: about 2.8 MB for the entries.
+- Both editions read the same file in the same way.

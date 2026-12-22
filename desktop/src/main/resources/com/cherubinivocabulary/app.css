@@ -34,6 +34,27 @@
     -fx-padding: 24;
 }
 
+.button,
+.toggle-button {
+    transition: -fx-background-color 0.2s, -fx-border-color 0.2s, -fx-text-fill 0.2s, -fx-scale-x 0.15s, -fx-scale-y 0.15s;
+}
+
+.button:armed {
+    -fx-scale-x: 0.95;
+    -fx-scale-y: 0.95;
+}
+
+.button-icon:armed,
+.pill:armed {
+    -fx-scale-x: 0.86;
+    -fx-scale-y: 0.86;
+}
+
+.text-input,
+.chip {
+    transition: -fx-background-color 0.2s, -fx-border-color 0.2s;
+}
+
 .lente-title {
     -fx-font-size: 28px;
     -fx-font-family: "IBM Plex Sans SmBld";
@@ -57,8 +78,12 @@
     -fx-background-radius: 16;
     -fx-border-color: #dfe3df;
     -fx-border-radius: 16;
-    -fx-padding: 0 12 0 18;
+    -fx-padding: 0 12 0 4;
     -fx-effect: dropshadow(gaussian, rgba(16, 30, 16, 0.09), 24, 0, 0, 8);
+}
+
+.big-search:left-node-visible .left-pane {
+    -fx-padding: 0 8 0 18;
 }
 
 .big-search:focused {
@@ -161,6 +186,9 @@
 }
 
 .pill:hover {
+    -fx-scale-x: 1.12;
+    -fx-scale-y: 1.12;
+    -fx-background-color: -color-accent-subtle;
     -fx-border-color: -color-accent-emphasis;
     -fx-text-fill: -color-accent-fg;
 }
@@ -178,7 +206,9 @@
     -fx-padding: 1 7;
 }
 
+/* Drawn over the cards: the search field travels above them. */
 .topbar {
+    -fx-view-order: -1;
     -fx-background-color: -surface;
     -fx-border-color: transparent transparent -line-soft transparent;
     -fx-padding: 10 16;
@@ -256,6 +286,7 @@
 }
 
 .tile:hover {
+    -fx-background-color: -color-accent-subtle;
     -fx-border-color: -color-accent-emphasis;
 }
 
@@ -290,6 +321,7 @@
     -fx-padding: 6;
 }
 
+/* No transition: the rows are recycled, and one could keep the colour of the selection. */
 .lemma-list .list-cell {
     -fx-alignment: top-left;
     -fx-background-color: transparent;
@@ -348,29 +380,46 @@
     -fx-fill: -ink;
 }
 
-.definition {
-    -fx-cursor: default;
+.definition-pane,
+.definition-pane > .viewport {
     -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-border-width: 0;
+    -fx-padding: 0;
 }
 
-.definition .text {
+.definition-pane {
+    -fx-padding: 8 0 0 0;
+}
+
+.definition {
+    -fx-cursor: default;
+    -fx-max-width: 640;
+    -fx-line-spacing: 6px;
+}
+
+.definition > Text {
     -fx-font-family: "IBM Plex Sans";
     -fx-font-size: 17px;
     -fx-fill: -ink;
 }
 
-.definition .paragraph-box {
-    -fx-line-spacing: 6px;
-}
-
-.definition .hit {
-    -rtfx-background-color: rgba(196, 43, 28, 0.14);
+.definition > .match {
     -fx-fill: #a3241a;
 }
 
-.definition .hit-current {
-    -rtfx-background-color: #c42b1c;
+.definition > .current {
     -fx-fill: white;
+}
+
+.definition > .hit,
+.definition > .hit-current {
+    -fx-stroke: null;
+    -fx-fill: rgba(196, 43, 28, 0.14);
+}
+
+.definition > .hit-current {
+    -fx-fill: #c42b1c;
 }
 
 .reading-footer {

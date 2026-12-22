@@ -36,6 +36,19 @@ public final class LemmaCell extends ListCell<Lemma> {
         content = new HBox(10, printBox, new VBox(RowLayout.ROW_SPACING, title, snippet));
     }
 
+    /**
+     * Brings the rows on screen in one after the other, from the top.
+     */
+    public static void enter(ListView<Lemma> list) {
+        var rows = list.lookupAll(".list-cell").stream()
+                .filter(LemmaCell.class::isInstance)
+                .map(LemmaCell.class::cast)
+                .filter(cell -> !cell.isEmpty())
+                .sorted(Comparator.comparingInt(LemmaCell::getIndex))
+                .toList();
+        Motion.riseAsRows(rows);
+    }
+
     @Override
     protected void updateItem(Lemma lemma, boolean empty) {
         super.updateItem(lemma, empty);

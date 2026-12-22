@@ -2,19 +2,18 @@
 
 **Status:** Accepted
 
-## Context
+## The question
 
-The original program's purpose is surfacing technical terms hidden inside definitions. The redesign should honour it while being more functional and attractive. Rejected directions: warm paper cards, a minimal tabbed layout, a replica of Access 2000, and heavy 3D gradients.
+The original program had one great quality: it brought out technical terms hidden inside definitions. How should an interface look when that is its whole purpose? Warm paper cards, minimal tabs, a replica of Access 2000 and heavy 3D gradients were tried and set aside.
 
-## Decision
+## The choice
 
-- The interface is a neutral, luminous, precise search instrument, with one green accent from the icon and red only for found words.
-- Three modes: *Lente* (a large centered search as the opening view), *Atlante* (browsing by letter) and *Strumento* (search results).
-- It looks the same everywhere: no imitation of Material, Fluent or Apple styles, no dark theme, and a bundled font (IBM Plex Sans).
-- Secondary tools appear in panels only when needed.
-- No filters by trade.
+- A neutral, bright and precise instrument. Green, from the icon, is the only accent; red belongs to the found words.
+- Three moments: *Lente*, a large search field to start from; *Atlante*, browsing by letter; *Strumento*, the results next to the entry.
+- The same look on every system, with its own font (IBM Plex Sans) and no imitation of Material, Fluent or Apple.
+- Secondary tools appear only when needed. There are no filters by trade.
 
-## Consequences
+## What it means
 
-- Consistent look on every system, at the cost of bundling the font.
-- No dark mode for those who prefer it.
+- People recognise the app wherever they open it, at the cost of carrying its font along.
+- There is no dark theme for those who prefer one.

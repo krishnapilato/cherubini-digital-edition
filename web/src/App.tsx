@@ -1,5 +1,3 @@
-import { useGSAP } from "@gsap/react";
-import gsap from "gsap";
 import { RotateCw } from "lucide-react";
 import { use, useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { Actions } from "./components/Actions";
@@ -16,7 +14,7 @@ import { useArrowKeys } from "./hooks/useArrowKeys";
 import { useOccurrences } from "./hooks/useOccurrences";
 import { useResults, type Mode } from "./hooks/useResults";
 import { useViewHistory } from "./hooks/useViewHistory";
-import { ENTER } from "./motion";
+import { useWorkspaceEntrance } from "./hooks/useWorkspaceEntrance";
 import { find } from "./search";
 import { useRecent, useSession } from "./store";
 import { quantity, vocabularyReady, type Lemma, type Vocabulary } from "./vocabulary";
@@ -106,12 +104,7 @@ function Explorer({ vocabulary }: Readonly<{ vocabulary: Vocabulary }>) {
   const chosen = useMemo(() => vocabulary.lemmas.filter((lemma) => toPrint.has(lemma.id)), [toPrint, vocabulary]);
   const countOf = (letter: string) => vocabulary.byLetter.get(letter)?.length ?? 0;
 
-  useGSAP(
-    () => {
-      if (mode !== "lente") gsap.from(".workspace .card", { y: 10, opacity: 0, stagger: 0.06, ...ENTER });
-    },
-    { scope: root, dependencies: [mode], revertOnUpdate: true },
-  );
+  useWorkspaceEntrance(root, mode);
 
   const onSearchKey = (event: KeyboardEvent<HTMLInputElement>) => {
     if (event.key === "Enter") remember(query);
@@ -202,7 +195,7 @@ function Explorer({ vocabulary }: Readonly<{ vocabulary: Vocabulary }>) {
       )}
       <footer className="statusbar">
         <span>
-          Di Stefano Pilato e{" "}
+          Di{" "}
           <a href={AUTHOR_PROFILE} target="_blank" rel="noopener noreferrer">
             Khova Krishna Pilato
           </a>

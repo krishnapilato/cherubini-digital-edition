@@ -2,18 +2,18 @@
 
 **Status:** Accepted
 
-## Context
+## The question
 
-`MainController` had grown to over 800 lines: besides directing the window, it built the letter tiles, the recent-search chips, the list rows and the print panel, measured the excerpts and marked the matches. Each part was hard to find and to change on its own.
+One class of over 800 lines directed the window and also built every part of it. Where would you look to change just one part?
 
-## Decision
+## The choice
 
-- `MainController` keeps only the direction of the window: which page is shown, what the list holds, which entry is open, and the handlers named in `main-view.fxml`.
-- Each piece of the interface is a class in `com.cherubinivocabulary.view`: `EntryView`, `LemmaCell` with `RowLayout`, `LetterIndex`, `RecentSearches`, `PrintSelection`, `Toast`, and the small helpers `Highlight` and `Ui`.
-- The pieces receive the nodes from the controller; they don't load FXML or know about each other.
-- The behaviour and the algorithms are unchanged: the split moves code, it doesn't rewrite it.
+- `MainController` only directs: which page is shown, what the list holds, which entry is open.
+- Each visible piece is a class of its own in `com.cherubinivocabulary.view`: the entry, the list rows, the letters, the recent searches, the print panel, the messages.
+- The pieces receive what they need from the controller and don't know about each other.
 
-## Consequences
+## What it means
 
-- The controller drops from about 820 to about 500 lines, a quarter of which are the fields injected from FXML, and each piece can be read on its own.
-- `Search`, `Search.Range`, `Lemma.initial()` and the methods of `History` are public so the view package can use them. The module exports no package, so nothing outside the app sees them.
+- The name of a piece on screen leads to its file.
+- The split only moved code: the app behaves as before.
+- Some methods became public so the new package can use them, but nothing outside the app sees them.

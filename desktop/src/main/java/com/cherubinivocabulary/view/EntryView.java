@@ -5,8 +5,6 @@ import module javafx.controls;
 import com.cherubinivocabulary.Lemma;
 import com.cherubinivocabulary.Search;
 import javafx.scene.control.Label;
-import org.fxmisc.flowless.VirtualizedScrollPane;
-import org.fxmisc.richtext.StyleClassedTextArea;
 
 /**
  * The open entry: its number, its lemma and its definition, with the matches marked and the
@@ -14,26 +12,27 @@ import org.fxmisc.richtext.StyleClassedTextArea;
  */
 public final class EntryView {
     public static final int NO_OCCURRENCE = -1;
+    private static final long NO_ENTRY = -1;
+    private static final double SLIDE = 28;
 
-    private final StyleClassedTextArea definition = new StyleClassedTextArea();
+    private final DefinitionText definition = new DefinitionText();
+    private final ScrollPane definitionPane;
+    private final Node page;
     private final Label number;
     private final TextFlow title;
     private final Label occurrenceLabel;
     private final List<Button> occurrenceButtons;
+    private long openId = NO_ENTRY;
     private int occurrence = NO_OCCURRENCE;
 
-    public EntryView(StackPane holder, Label number, TextFlow title, Label occurrenceLabel, List<Button> occurrenceButtons) {
+    public EntryView(Node page, ScrollPane definitionPane, Label number, TextFlow title, Label occurrenceLabel, List<Button> occurrenceButtons) {
+        this.page = page;
+        this.definitionPane = definitionPane;
         this.number = number;
         this.title = title;
         this.occurrenceLabel = occurrenceLabel;
         this.occurrenceButtons = occurrenceButtons;
-        definition.setEditable(false);
-        definition.setWrapText(true);
-        // The entry is for reading: mouse presses and drags would select its text in blue.
-        definition.addEventFilter(MouseEvent.ANY, MouseEvent::consume);
-        definition.setFocusTraversable(false);
-        definition.getStyleClass().add("definition");
-        holder.getChildren().add(new VirtualizedScrollPane<>(definition));
+        definitionPane.setContent(definition);
     }
 
     public int currentOccurrence() {
@@ -41,10 +40,11 @@ public final class EntryView {
     }
 
     public void clear() {
+        openId = NO_ENTRY;
         occurrence = NO_OCCURRENCE;
         number.setText("");
         title.getChildren().setAll(new Text("Nessuna voce"));
-        definition.replaceText("");
+        definition.show("", List.of(), NO_OCCURRENCE);
         occurrenceLabel.setText("");
     }
 
@@ -52,22 +52,35 @@ public final class EntryView {
         number.setText("N° " + lemma.id() + " · lettera " + lemma.initial());
         title.getChildren().setAll(Highlight.texts(lemma.lemma(), lemmaMatches));
         showDefinition(lemma, definitionMatches, NO_OCCURRENCE);
+        if (lemma.id() != openId) Motion.slideIn(page, lemma.id() < openId ? -SLIDE : SLIDE);
+        openId = lemma.id();
     }
 
     public void showDefinition(Lemma lemma, List<Search.Range> ranges, int current) {
         occurrence = current;
-        definition.replaceText(lemma.definition());
-        if (!lemma.definition().isEmpty())
-            definition.setStyleSpans(0, Highlight.spans(lemma.definition().length(), ranges, occurrence));
-        if (occurrence >= 0) {
-            definition.moveTo(ranges.get(occurrence).start());
-            definition.requestFollowCaret();
-        } else {
-            definition.moveTo(0);
-            definition.showParagraphAtTop(0);
-        }
+        definition.show(lemma.definition(), ranges, current);
         occurrenceLabel.setText(occurrenceText(ranges.size()));
         occurrenceButtons.forEach(button -> button.setDisable(ranges.isEmpty()));
+        if (current == NO_OCCURRENCE) backToTop();
+        else followOccurrence();
+    }
+
+    private void backToTop() {
+        Motion.stop(definitionPane);
+        definitionPane.setVvalue(0);
+    }
+
+    private void followOccurrence() {
+        definitionPane.applyCss();
+        definitionPane.layout();
+        var mark = definition.markOfCurrent();
+        var viewHeight = definitionPane.getViewportBounds().getHeight();
+        var hidden = definition.getHeight() - viewHeight;
+        var top = definitionPane.getVvalue() * hidden;
+        var bounds = mark.getLayoutBounds();
+        if (hidden > 0 && (bounds.getMinY() < top || bounds.getMaxY() > top + viewHeight))
+            Motion.scrollTo(definitionPane, Math.clamp((bounds.getMinY() - viewHeight / 3) / hidden, 0, 1));
+        Motion.shrinkIntoPlace(mark);
     }
 
     private String occurrenceText(int count) {

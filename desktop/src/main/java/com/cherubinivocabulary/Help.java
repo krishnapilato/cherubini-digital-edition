@@ -15,7 +15,7 @@ final class Help {
     static Path prepare() {
         try {
             var dir = Files.createDirectories(Path.of(System.getProperty("java.io.tmpdir"), "cherubini-guida"));
-            for (var f : List.of("help/index.html", "help/help.css", "help/help.js", "help/gsap.min.js", "help/ScrollTrigger.min.js", "icon.png", "fonts/IBMPlexSans-Regular.ttf", "fonts/IBMPlexSans-SemiBold.ttf")) {
+            for (var f : List.of("help/index.html", "help/help.css", "help/help.js", "help/gsap.min.js", "help/ScrollTrigger.min.js", "help/lenis.min.js", "icon.png", "fonts/IBMPlexSans-Regular.ttf", "fonts/IBMPlexSans-SemiBold.ttf")) {
                 try (var in = Help.class.getResourceAsStream(f)) {
                     Files.copy(Objects.requireNonNull(in, f), dir.resolve(Path.of(f).getFileName()), StandardCopyOption.REPLACE_EXISTING);
                 }

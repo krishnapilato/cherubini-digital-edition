@@ -14,24 +14,38 @@ const clamp = (value) => Math.min(1, Math.max(0, value));
  * @property {(targets: object | string, vars: object) => object} set
  * @property {(target: object, property: string, vars?: object) => (value: number) => void} quickTo
  * @property {(vars?: object) => object} timeline
- * @property {() => {add: (query: string, setup: () => void) => void}} matchMedia
  * @property {{toArray: (targets: string) => HTMLElement[]}} utils
+ * @property {{add: (tick: (seconds: number) => void) => void, lagSmoothing: (threshold: number) => void}} ticker
  */
 /**
  * @typedef {object} ScrollTriggerStatic
  * @property {(vars: object) => object} create
  * @property {() => void} refresh
+ * @property {() => void} update
  */
-/** @type {{gsap?: Gsap, ScrollTrigger?: ScrollTriggerStatic}} */
-const {gsap, ScrollTrigger} = window;
+/**
+ * @typedef {object} LenisInstance
+ * @property {(event: string, listener: () => void) => void} on
+ * @property {(milliseconds: number) => void} raf
+ */
+/** @type {{gsap?: Gsap, ScrollTrigger?: ScrollTriggerStatic, Lenis?: new (options: object) => LenisInstance}} */
+const {gsap, ScrollTrigger, Lenis} = window;
 
 if (gsap && ScrollTrigger) {
     gsap.registerPlugin(ScrollTrigger);
     document.documentElement.classList.add("js");
 
+    if (Lenis) {
+        // The animations tied to the scroll follow Lenis, on GSAP's own clock.
+        const lenis = new Lenis({anchors: true, respectReducedMotion: false});
+        lenis.on("scroll", ScrollTrigger.update);
+        gsap.ticker.add((seconds) => lenis.raf(seconds * 1000));
+        gsap.ticker.lagSmoothing(0);
+    }
+
     gsap.to(".progress span", {scaleX: 1, ease: "none", scrollTrigger: {start: 0, end: "max", scrub: 0.3}});
 
-    const scrubbed = (demo, apply, start = "top 85%", end = "center 45%") => {
+    const scrubbed = (demo, apply, start = "top 85%", end = "center 80%") => {
         ScrollTrigger.create({
             trigger: demo,
             start,
@@ -46,7 +60,7 @@ if (gsap && ScrollTrigger) {
         const target = demo.querySelector(".window");
         ScrollTrigger.create({
             trigger: demo,
-            start: "center 62%",
+            start: "center 75%",
             onUpdate: (self) => target.classList.toggle("on", self.progress > 0),
             onRefresh: (self) => target.classList.toggle("on", self.progress > 0),
         });
@@ -54,8 +68,7 @@ if (gsap && ScrollTrigger) {
 
     gsap.timeline({defaults: {ease: "power3.out"}})
         .from(".hero-inner > *", {y: 24, opacity: 0, duration: 1, stagger: 0.08})
-        .from(".floater", {scale: 0.6, opacity: 0, duration: 0.9, stagger: 0.07, ease: "back.out(1.2)"}, 0.25)
-        .from(".giant", {opacity: 0, y: 40, duration: 1.4, stagger: 0.1}, 0);
+        .from(".floater", {scale: 0.6, opacity: 0, duration: 0.9, stagger: 0.07}, 0.25);
 
     gsap.utils.toArray(".hero [data-speed]").forEach((element) => {
         gsap.to(element, {
@@ -87,14 +100,6 @@ if (gsap && ScrollTrigger) {
             });
         });
     }
-
-    gsap.utils.toArray(".numeral").forEach((numeral) => {
-        gsap.fromTo(numeral, {yPercent: 40}, {
-            yPercent: -60,
-            ease: "none",
-            scrollTrigger: {trigger: numeral.parentElement, start: "top bottom", end: "bottom top", scrub: 0.6},
-        });
-    });
 
     gsap.utils.toArray(".chapter").forEach((chapter, index) => {
         const fromSide = index % 2 === 0 ? 40 : -40;
@@ -162,7 +167,7 @@ if (gsap && ScrollTrigger) {
                 opacity: 0,
                 duration: 0.6,
                 stagger: {each: 0.04, grid: [3, 4], from: "start"},
-                ease: "back.out(1.4)",
+                ease: "power2.out",
                 scrollTrigger: {trigger: demo, start: "top 75%", toggleActions: "play none none reverse"},
             });
         }
@@ -175,7 +180,7 @@ if (gsap && ScrollTrigger) {
                 const value = 1 + Math.round(progress * (target - 1));
                 position.textContent = String(value);
                 gsap.set(fill, {scaleX: value / 224});
-            }, "top 80%", "bottom 40%");
+            });
         }
 
         if (kind === "chips") {
@@ -200,40 +205,13 @@ if (gsap && ScrollTrigger) {
         }
     });
 
-    gsap.matchMedia().add("(min-width: 900px)", () => {
-        const track = document.querySelector(".keys-track");
-        const distance = () => track.scrollWidth - document.querySelector(".keys-viewport").clientWidth;
-        gsap.to(track, {
-            x: () => -distance(),
-            ease: "none",
-            scrollTrigger: {
-                trigger: ".keys",
-                start: "center center",
-                end: () => `+=${distance()}`,
-                pin: true,
-                scrub: 0.6,
-                invalidateOnRefresh: true,
-            },
-        });
-        gsap.from(".key-card:not(.intro) kbd", {
-            y: -14,
+    gsap.utils.toArray(".keys > .text > *, .key-card").forEach((element) => {
+        gsap.from(element, {
+            y: 24,
             opacity: 0,
-            duration: 0.5,
-            stagger: 0.05,
-            ease: "back.out(1.4)",
-            scrollTrigger: {trigger: ".keys", start: "top 70%", toggleActions: "play none none reverse"},
-        });
-    });
-
-    gsap.matchMedia().add("(max-width: 899px)", () => {
-        gsap.utils.toArray(".key-card").forEach((card) => {
-            gsap.from(card, {
-                y: 28,
-                opacity: 0,
-                duration: 0.8,
-                ease: "power2.out",
-                scrollTrigger: {trigger: card, start: "top 88%", toggleActions: "play none none reverse"},
-            });
+            duration: 0.8,
+            ease: "power2.out",
+            scrollTrigger: {trigger: element, start: "top 88%", toggleActions: "play none none reverse"},
         });
     });
 

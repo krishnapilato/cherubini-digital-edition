@@ -6,7 +6,7 @@
 
     <groupId>com.cherubinivocabulary</groupId>
     <artifactId>cherubini-vocabulary</artifactId>
-    <version>1.0.3</version>
+    <version>1.0.4</version>
     <name>cherubini-vocabulary</name>
 
     <properties>
@@ -43,17 +43,6 @@
             <groupId>org.kordamp.ikonli</groupId>
             <artifactId>ikonli-feather-pack</artifactId>
             <version>12.4.0</version>
-        </dependency>
-        <dependency>
-            <groupId>org.fxmisc.richtext</groupId>
-            <artifactId>richtextfx</artifactId>
-            <version>0.11.7</version>
-        </dependency>
-        <!-- Used directly (VirtualizedScrollPane), so declared rather than left to arrive through RichTextFX. -->
-        <dependency>
-            <groupId>org.fxmisc.flowless</groupId>
-            <artifactId>flowless</artifactId>
-            <version>0.7.5</version>
         </dependency>
         <!-- Reads data/cherubini.json, bundled as it is. -->
         <dependency>
@@ -314,6 +303,16 @@
                                         <exclude>*.dll</exclude>
                                         <exclude>*.so</exclude>
                                         <exclude>*.dylib</exclude>
+                                    </excludes>
+                                </filter>
+                                <!-- Seven themes come with AtlantaFX, the app uses Primer Light. -->
+                                <filter>
+                                    <artifact>io.github.mkpaz:atlantafx-base</artifact>
+                                    <excludes>
+                                        <exclude>atlantafx/base/theme/cupertino-*</exclude>
+                                        <exclude>atlantafx/base/theme/dracula*</exclude>
+                                        <exclude>atlantafx/base/theme/nord-*</exclude>
+                                        <exclude>atlantafx/base/theme/primer-dark*</exclude>
                                     </excludes>
                                 </filter>
                             </filters>

@@ -2,15 +2,15 @@
 
 **Status:** Accepted
 
-## Context
+## The question
 
-The original program had a list of abbreviations, but its data isn't available. Both editions showed an empty panel promising the list "in a future version".
+The original had a list of abbreviations, but its data isn't available. Both editions showed an empty panel promising it "in a future version". Is a promise better than nothing?
 
-## Decision
+## The choice
 
-Remove the panel from both editions, and remove its mentions from the guide and the README.
+No. The panel is gone from both editions, the guide and the README.
 
-## Consequences
+## What it means
 
-- The app no longer promises something it doesn't have.
-- This is the one known difference from the original's features. If the data becomes available, the panel can return in a new version.
+- The app only shows what it really has.
+- This is the one known feature of the original that is missing. If the data turns up, the panel can return.

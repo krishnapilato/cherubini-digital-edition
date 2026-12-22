@@ -2,19 +2,18 @@
 
 **Status:** Accepted
 
-## Context
+## The question
 
-Unit tests can't show that a packaged app really opens, and a broken release would reach people who can't diagnose it.
+The people who use the app can't be asked to work out why it doesn't open. How do we know a version works before they get it?
 
-## Decision
+## The choice
 
-- Test the real interface: Playwright on the production web build, failing on console errors and warnings, and the JavaFX robot on the desktop, on the headless platform.
-- Run CI on every push and pull request.
-- Run the same checks before deploying the site or creating a release.
-- Start the Windows package with `--smoke-test` before release. The app must show the vocabulary, or the release stops.
-- Use Dependabot for weekly updates and security alerts.
+- Test the real interface, by typing and clicking as a person would: Playwright on the web, the JavaFX robot on the desktop. On the web, an error or a warning in the browser console is a failure too.
+- Run every check on each push and pull request, and again before publishing.
+- Open the finished Windows package once, with `--smoke-test`. If it doesn't show the vocabulary, the release stops.
+- Let Dependabot propose updates every week and report security problems.
 
-## Consequences
+## What it means
 
-- A release can't be published with a package that fails to start.
-- These tests don't cover real screens or real printers, so those still need a manual try.
+- A package that doesn't start can't be published.
+- Real screens and real printers still need a person to try them.

@@ -9,6 +9,7 @@ import atlantafx.base.controls.ToggleSwitch;
 import com.cherubinivocabulary.view.EntryView;
 import com.cherubinivocabulary.view.LemmaCell;
 import com.cherubinivocabulary.view.LetterIndex;
+import com.cherubinivocabulary.view.Motion;
 import com.cherubinivocabulary.view.PrintSelection;
 import com.cherubinivocabulary.view.RecentSearches;
 import com.cherubinivocabulary.view.RowLayout;
@@ -34,6 +35,7 @@ public final class MainController {
     private final BooleanProperty contained = new SimpleBooleanProperty(true);
     private final PauseTransition typingPause = new PauseTransition(Duration.millis(120));
     private Mode mode;
+    private ListContent listContent;
     private boolean browsing;
     private String letter = LetterIndex.ALL;
     private Search.Query search = Search.Query.of("", false);
@@ -75,6 +77,10 @@ public final class MainController {
     private ScrollPane lettersCard;
     @FXML
     private GridPane letterGrid;
+    @FXML
+    private VBox listCard;
+    @FXML
+    private VBox readingCard;
     @FXML
     private HBox atlanteHeader;
     @FXML
@@ -124,7 +130,9 @@ public final class MainController {
     @FXML
     private TextFlow lemmaTitle;
     @FXML
-    private StackPane definitionHolder;
+    private VBox entryPage;
+    @FXML
+    private ScrollPane definitionPane;
     @FXML
     private CheckBox selectedToPrint;
     @FXML
@@ -158,13 +166,13 @@ public final class MainController {
     @FXML
     private void initialize() {
         bindSearch();
-        entry = new EntryView(definitionHolder, lemmaNumber, lemmaTitle, occurrenceLabel, List.of(previousOccurrenceButton, nextOccurrenceButton));
+        entry = new EntryView(entryPage, definitionPane, lemmaNumber, lemmaTitle, occurrenceLabel, List.of(previousOccurrenceButton, nextOccurrenceButton));
         toPrint = new PrintSelection(lemmas, printList, printSubtitle, printNowButton, clearPrintButton, List.of(lentePrintBadge, barPrintBadge));
         toPrint.onChange(this::refreshPrint);
         recent = new RecentSearches(recentPane, history, this::repeat);
         setUpList();
         modal.setAlignment(Pos.TOP_RIGHT);
-        modal.usePredefinedTransitionFactories(Side.RIGHT, Ui.ENTER, Ui.EXIT);
+        modal.usePredefinedTransitionFactories(Side.RIGHT, Motion.ENTER, Motion.EXIT);
 
         lemmaList.sceneProperty().addListener((_, _, scene) -> {
             if (scene == null) return;
@@ -175,13 +183,21 @@ public final class MainController {
         letters.build(letterPane, letterGrid, this::openLetter);
         recent.refresh();
         refresh();
-        // JavaFX would focus the search field, which hides its placeholder: the page takes the focus instead.
-        Platform.runLater(root::requestFocus);
+        Platform.runLater(this::welcome);
         // As on a web page, clicking outside a text field takes the focus away from it.
         root.addEventFilter(MouseEvent.MOUSE_PRESSED, event -> {
             if (!(event.getTarget() instanceof Node target && Ui.insideTextField(target))) root.requestFocus();
         });
         root.addEventFilter(KeyEvent.KEY_PRESSED, this::onArrowKey);
+        // The panel closes with Esc only while the focus is inside it.
+        modal.displayProperty().addListener((_, _, open) -> (open ? printPanel : root).requestFocus());
+    }
+
+    // Once the window is on screen: before that nobody would see the entrance.
+    private void welcome() {
+        // JavaFX would focus the search field, which hides its placeholder.
+        root.requestFocus();
+        if (mode == Mode.LENTE) enterStartPage();
     }
 
     private void bindSearch() {
@@ -259,6 +275,7 @@ public final class MainController {
         // focusAtEnd runs later, once the new mode is on screen.
         if (before == Mode.LENTE && next == Mode.STRUMENTO) Ui.focusAtEnd(barSearch);
         if (next == Mode.LENTE && before != null) Ui.focusAtEnd(bigSearch);
+        var searchOrigin = bigSearch.localToScene(bigSearch.getLayoutBounds());
         Ui.show(lente, next == Mode.LENTE);
         Ui.show(lenteActions, next == Mode.LENTE);
         Ui.show(workspace, next != Mode.LENTE);
@@ -268,7 +285,23 @@ public final class MainController {
         Ui.show(occurrenceBox, next == Mode.STRUMENTO);
         Ui.show(wordsWarning, false);
         readingHint.setText(next == Mode.STRUMENTO ? "F3 · occorrenza successiva" : "Frecce · voce precedente e successiva");
-        Ui.fadeIn(next == Mode.LENTE ? lente : workspace);
+        if (next == Mode.LENTE) {
+            enterStartPage();
+            return;
+        }
+        enterWorkspace();
+        if (before == Mode.LENTE) Motion.travel(barSearch, searchOrigin);
+    }
+
+    private void enterStartPage() {
+        Motion.riseInTurn(lente.getChildren());
+        Motion.growInTurn(letterPane.getChildren());
+    }
+
+    private void enterWorkspace() {
+        root.applyCss();
+        root.layout();
+        Motion.riseInTurn(Stream.of(lettersCard, listCard, readingCard).filter(Node::isVisible).toList());
     }
 
     private void showLetter() {
@@ -321,6 +354,17 @@ public final class MainController {
         // The query can change while the selected entry stays the same: update its highlights too.
         showSelected();
         refreshPrint();
+        enterRowsOfNewContent();
+    }
+
+    // Not at every keystroke: typing on only narrows the same list.
+    private void enterRowsOfNewContent() {
+        var content = new ListContent(mode, letter, lemmasTab.isSelected());
+        if (content.equals(listContent)) return;
+        listContent = content;
+        lemmaList.applyCss();
+        lemmaList.layout();
+        LemmaCell.enter(lemmaList);
     }
 
     private void showSelected() {
@@ -509,4 +553,6 @@ public final class MainController {
     private void openAuthorProfile() {
         host.showDocument("https://www.linkedin.com/in/khovakrishnapilato/");
     }
+
+    private record ListContent(Mode mode, String letter, boolean lemmasOnly) {}
 }

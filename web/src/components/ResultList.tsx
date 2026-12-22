@@ -3,6 +3,7 @@ import { useVirtualizer } from "@tanstack/react-virtual";
 import gsap from "gsap";
 import { useEffect, useLayoutEffect, useRef, type KeyboardEvent, type ReactNode } from "react";
 import { ENTER } from "../motion";
+import { scrollList, settle } from "../scroll";
 import { find, type Query } from "../search";
 import type { Lemma } from "../vocabulary";
 import { Highlight, Snippet } from "./Highlight";
@@ -88,10 +89,15 @@ export function ResultList({
     estimateSize: () => 66,
     getItemKey: (index) => items[index]?.id ?? index,
     overscan: 6,
+    scrollToFn: scrollList,
+    directDomUpdates: true,
+    directDomUpdatesMode: "position",
   });
 
   useLayoutEffect(() => {
-    scroller.current?.scrollTo({ top: 0 });
+    if (!scroller.current) return;
+    settle(scroller.current);
+    scroller.current.scrollTo({ top: 0 });
   }, [scrollKey]);
 
   // The virtual rows appear only after the list has been measured, so the entrance
@@ -100,7 +106,7 @@ export function ResultList({
     (_, contextSafe) => {
       const animate = contextSafe?.(() => {
         const rows = scroller.current?.querySelectorAll(".row");
-        if (rows?.length) gsap.from(rows, { y: 6, opacity: 0, stagger: 0.025, ...ENTER, duration: 0.35 });
+        if (rows?.length) gsap.from(rows, { y: 12, opacity: 0, stagger: 0.03, ...ENTER, duration: 0.4 });
       });
       if (!animate) return;
       const frame = requestAnimationFrame(animate);
@@ -138,7 +144,7 @@ export function ResultList({
         </div>
       ) : (
         <div className="rows" ref={scroller}>
-          <ul style={{ height: virtualizer.getTotalSize() }}>
+          <ul ref={virtualizer.containerRef}>
             {virtualizer.getVirtualItems().map((row) => {
               const lemma = items[row.index];
               if (!lemma) return null;
@@ -148,7 +154,6 @@ export function ResultList({
                   ref={virtualizer.measureElement}
                   data-index={row.index}
                   className={lemma.id === selectedId ? "row selected" : "row"}
-                  style={{ top: row.start }}
                   aria-setsize={items.length}
                   aria-posinset={row.index + 1}
                 >

@@ -53,8 +53,8 @@ public final class RecentSearches {
     }
 
     private void vanish(HBox chip, String text) {
-        var fade = Animations.fadeOut(chip, Ui.EXIT);
-        var shrink = Animations.zoomOut(chip, Ui.EXIT, 0.8);
+        var fade = Animations.fadeOut(chip, Motion.EXIT);
+        var shrink = Animations.zoomOut(chip, Motion.EXIT, 0.8);
         var vanish = new ParallelTransition(fade, shrink);
         vanish.setOnFinished(_ -> {
             history.forget(text);

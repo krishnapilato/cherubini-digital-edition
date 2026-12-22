@@ -2,19 +2,18 @@
 
 **Status:** Accepted
 
-## Context
+## The question
 
-The desktop code should be compact and consistent. One suggestion was to use only interfaces and records, and another was to adopt Java preview features.
+The person who opens this code in a few years should understand it without effort. What should it look like? One idea was to use only interfaces and records, another to adopt the preview features of Java.
 
-## Decision
+## The choice
 
-- Use `var` for local and loop variables, and put single-statement `if`s on one line.
-- Start sources with `import module java.base;`. Test sources don't import `javafx.*` modules, because IntelliJ compiles tests on the classpath.
-- Use records for data (`Lemma`, `Search.Query`), and final classes for static utilities and services (`Help`, `Vocabulary`, `History`). An interface declares a type to implement, and a record would expose its state.
-- Use no preview features: they need `--enable-preview` at every step, tie the classes to one JDK, and may not parse in PMD.
-- Comment only non-obvious reasons.
+- Compact and predictable: `var` for local variables, one-line `if`s for single statements, `import module java.base;` at the top. Test sources don't import `javafx.*` modules, because IntelliJ compiles them on the classpath.
+- Each kind of type has one job: records carry data (`Lemma`, `Search.Query`), final classes offer services (`Help`, `Vocabulary`, `History`).
+- No preview features: they tie the code to a single JDK and need special handling at every step.
+- Comments only for reasons the code can't show.
 
-## Consequences
+## What it means
 
-- New Java features are adopted once final.
-- Short code relies on clear names rather than comments.
+- New Java features arrive once they are final.
+- Clear names do the work that comments would do.

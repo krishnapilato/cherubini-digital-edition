@@ -2,17 +2,17 @@
 
 **Status:** Accepted
 
-## Context
+## The question
 
-Each desktop version is a complete, standalone package, and old ones have no reason to stay in circulation.
+Each desktop version is complete by itself. What should someone find on the download page?
 
-## Decision
+## The choice
 
-- Publish through a `v*` tag.
-- After a new release is confirmed, delete the previous release and its tag, so only the latest remains.
-- Version numbers only go up, and are never reused for different code. The one exception: on 2026-11-09, 1.0.0 was reissued with the JSON loading and the view package, replacing 1.0.1, so that the definitive version is a single 1.0.0.
+- One version, the latest. After a new release is confirmed, the previous one and its tag are deleted.
+- A `v*` tag publishes a release.
+- Version numbers only go up and are never reused for different code. The one exception: on 2026-11-09, 1.0.0 was reissued with the changes of [0018](0018-desktop-reads-the-json.md) and [0019](0019-view-package.md), replacing 1.0.1, so that the definitive version is a single 1.0.0.
 
-## Consequences
+## What it means
 
-- People always find one clear download.
-- Old versions can't be downloaded again, and the old tags are gone. Their code is still in the Git history.
+- There is never a doubt about which file to download.
+- Old versions can't be downloaded again. Their code is still in the Git history.

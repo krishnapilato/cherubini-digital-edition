@@ -64,7 +64,7 @@ public final class RowLayout {
     }
 
     private boolean fits(List<Text> parts, double height, Font font, Font matchFont, double width) {
-        parts.forEach(part -> part.setFont(part.getStyleClass().contains("match") ? matchFont : font));
+        parts.forEach(part -> part.setFont(Highlight.isMatch(part) ? matchFont : font));
         measure.getChildren().setAll(parts);
         return measure.prefHeight(width) <= height + 0.5;
     }

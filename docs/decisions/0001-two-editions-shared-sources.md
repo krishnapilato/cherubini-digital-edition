@@ -2,15 +2,15 @@
 
 **Status:** Accepted
 
-## Context
+## The question
 
-*Voci tecniche*, Stefano Pilato's program, runs on Microsoft Access 2000. People need to reach the vocabulary without Access, including without installing anything or having admin rights.
+*Voci tecniche*, Stefano Pilato's program, needs Microsoft Access 2000. How can people reach the same vocabulary today, even on a computer where they can't install anything, or without internet?
 
-## Decision
+## The choice
 
-Provide a web edition (React) and a desktop edition (JavaFX) with the same features. They share `data/cherubini.json`, `guide/` and `tests/search-cases.json`. Each keeps its own interface code, native to its platform.
+Two editions with the same features: one opens in the browser, one is an app. They share the vocabulary, the user guide and the searches used to test them. Each has an interface built for its own platform.
 
-## Consequences
+## What it means
 
-- The web needs no installation; the desktop works offline as a standalone app.
-- Every feature and fix has to be made twice, and the search logic exists in two languages (see [0004](0004-search-written-twice-with-shared-cases.md)).
+- Everyone has a way in: nothing to install on the web, no connection needed on the desktop.
+- Every feature and every fix is made twice, and so is the search ([0004](0004-search-written-twice-with-shared-cases.md)).
