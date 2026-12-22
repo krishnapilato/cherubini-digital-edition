@@ -15,4 +15,4 @@ No, when the platform can do the job. JavaFX can now tell where a word sits in a
 - What remains on the desktop is maintained: JavaFX, AtlantaFX, Ikonli, Jackson.
 - The text of an entry still can't be selected with the mouse on the desktop, as before. On the web it can.
 - Before adding a library, look at its age and at what it brings with it.
-- The package carries only what the app uses: one of the seven AtlantaFX themes, and no files meant for C developers. The zip goes from 45.0 MB in 1.0.3 to about 43.4 MB.
+- The package carries only what the app uses: one of the seven AtlantaFX themes, and no files meant for C developers. The zip goes from 45.0 MB in 1.0.3 to 43.7 MB in 1.0.4.

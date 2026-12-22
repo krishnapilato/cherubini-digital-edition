@@ -47,29 +47,6 @@ Anyone who meets an old word, or is looking for one: people who study dialect, r
 | take some entries with me | prints just the ones you tick |
 | learn how it works | opens an animated guide from the `?` button |
 
-<table>
-  <tr>
-    <th></th>
-    <th width="48%">Web</th>
-    <th width="48%">Desktop</th>
-  </tr>
-  <tr>
-    <th>Home</th>
-    <td><img src="docs/screenshots/web-home.png" width="100%" alt="Web edition home page: search, recent searches and letters"></td>
-    <td><img src="docs/screenshots/desktop-home.png" width="100%" alt="Desktop edition home page: search, recent searches and letters"></td>
-  </tr>
-  <tr>
-    <th>Search</th>
-    <td><img src="docs/screenshots/web-search.png" width="100%" alt="Web edition: search for «ferro», 97 entries contain it in their definition; «Brandenàa» is open with the word highlighted"></td>
-    <td><img src="docs/screenshots/desktop-search.png" width="100%" alt="Desktop edition: search for «ferro», 97 entries contain it in their definition; «Brandenàa» is open with the word highlighted"></td>
-  </tr>
-  <tr>
-    <th>Print</th>
-    <td><img src="docs/screenshots/web-print.png" width="100%" alt="Web edition: the print panel with three chosen entries"></td>
-    <td><img src="docs/screenshots/desktop-print.png" width="100%" alt="Desktop edition: the print panel with three chosen entries"></td>
-  </tr>
-</table>
-
 ## Why does it look like this?
 
 Because the words are the interesting part. The app is designed as a **research instrument**: one large search field to begin with, then the list and the entry side by side.
